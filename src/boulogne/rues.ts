@@ -371,6 +371,13 @@ export function street(mesh: Mesh, obstacles: Obstacle[], net: Network, road: Ro
       box(s, side * (half + 0.3), top + 2.2, 0.04, 0.5, 0.5, '#1f4c9a')
       box(s, side * (half + 0.3), top + 2.2, 0.05, 0.3, 0.3, '#f2f2f2')
       obstacle(s, side * (half + 0.3), 0.1)
+    } else if (index % 12 === 10 && width >= 2.2) { // arbre dans un bac, contre la bordure
+      const o = side * (half + 0.55), p = point(s, o, top)
+      box(s, o, top + 0.3, 0.95, 0.6, 0.95, '#8b8d8a')
+      box(s, o, top + 0.62, 0.8, 0.05, 0.8, '#3b2f22')
+      box(s, o, top + 1.9, 0.14, 2.6, 0.14, '#5a4632')
+      for (const [k, d, tone] of [[0, 1.9, '#4f7a3a'], [1, 1.6, '#5d8a43'], [2, 1.1, '#6a9a4c']] as const) mesh.discs.push([p[0], top + 3.0 + k * 0.5, p[2], d, 0.62, d, random() * 3, tone])
+      obstacle(s, o, 0.5)
     } else if (index % 4 === 3) { // poubelle
       box(s, side * (half + 0.42), top + 0.5, 0.45, 0.95, 0.45, '#2f4a3a')
       box(s, side * (half + 0.42), top + 1.01, 0.52, 0.08, 0.52, '#1f2d25')

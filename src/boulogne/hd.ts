@@ -277,8 +277,8 @@ export async function createMaterials(renderer: THREE.WebGLRenderer) {
   }
   glass.envMap = null // les vitres reflètent le vrai ciel avec ses nuages
   glass.envMapIntensity = 1.6
-  for (const set of [near, far]) (set.get('asphalte') as THREE.MeshStandardMaterial).color.multiply(new THREE.Color('#ffefdc')) // compense le bleu du ciel reflété
-  for (const set of [near, far]) for (const name of ['trottoir', 'paves', 'pave_gres', 'pave_lille', 'pave_rouge', 'dalle_sombre', 'trottoir_enrobe']) (set.get(name) as THREE.MeshStandardMaterial | undefined)?.color.multiply(new THREE.Color('#fff3e2')) // le sol reflétait trop le ciel bleu
+  for (const set of [near, far]) (set.get('asphalte') as THREE.MeshStandardMaterial).color.multiply(new THREE.Color('#fff8f0')) // compense le bleu du ciel reflété
+  for (const set of [near, far]) for (const name of ['trottoir', 'paves', 'pave_gres', 'pave_lille', 'pave_rouge', 'dalle_sombre', 'trottoir_enrobe']) (set.get(name) as THREE.MeshStandardMaterial | undefined)?.color.multiply(new THREE.Color('#fffaf2')) // le sol reflétait trop le ciel bleu
   for (const set of [near, far]) { const stone = set.get('pierre') as THREE.MeshStandardMaterial | undefined; if (stone) stone.normalScale.setScalar(0.9) } // pierre moins bruitée
   litWindows(glass)
   const paint = near.get('peinture') as THREE.MeshStandardMaterial

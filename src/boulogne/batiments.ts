@@ -250,6 +250,7 @@ export function detailed(mesh: Mesh, context: Context, index: number) {
     else add(mesh.boxes, length / 2, p.eave + 0.2, -0.06, length, 0.45, 0.22, f === 'contemporain' ? '#b9bcbc' : '#8d8a84')
     const soil = (u: number) => { const q = at(u, 0.3); return heightAt(sector, q.x, q.z) }
     if (house || f === 'ancien' || f === 'public') add(mesh.boxes, length / 2, Math.max(p.ground, soil(length / 2)) + 0.25, 0.04, length, 0.6, 0.08, p.wall === 'brique' ? '#6e655c' : '#a49d8f')
+    if (!p.rise && length > 5 && floors > 1) { const u = length - 0.12, y0 = Math.max(p.ground, soil(u)); add(mesh.boxes, u, (y0 + p.eave) / 2, 0.09, 0.09, p.eave - y0, 0.09, gutter) } // descente d'eau pluviale
     if (p.rise && length > 3) { const u = 0.12; add(mesh.boxes, u, (Math.max(p.ground, soil(u)) + p.eave) / 2, 0.09, 0.09, p.eave - Math.max(p.ground, soil(u)), 0.09, gutter) }
     if (f === 'public') {
       // édifices publics et religieux : hautes baies sobres, aucun décor inventé

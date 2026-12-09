@@ -82,6 +82,12 @@ export function soilDetail(material: THREE.Material, mat: THREE.Texture, x: numb
     float fine = 1.0 - smoothstep(0.02, 0.12, px), near = 1.0 - smoothstep(0.1, 0.6, px);
     float grain = kind == 9 || kind == 13 || kind == 14 ? 0.5 : kind == 10 ? 0.2 : kind == 11 || kind == 12 ? 0.4 : 0.22;
     diffuseColor.rgb *= 1.0 + (viceNoise(p * 28.0) - 0.5) * grain * fine + (viceNoise(p * 4.0) - 0.5) * grain * 0.6 * near + (viceNoise(p * 0.45) - 0.5) * 0.14;
+    { // la photo aérienne rend les trottoirs orangés : granit et béton sont gris. Teintes orangées seulement (l'herbe, jaune-vert, n'est pas touchée)
+      vec3 sc = diffuseColor.rgb; float lum = dot(sc, vec3(0.33));
+      float orange = smoothstep(1.06, 1.2, sc.r / max(sc.g, 0.001)) * step(sc.b, sc.g);
+      float paved = kind == 3 || kind == 4 || kind == 6 ? 1.0 : 0.0;
+      diffuseColor.rgb = mix(sc, vec3(lum) * vec3(1.04, 1.0, 0.94), max(orange * 0.6, paved * 0.7));
+    }
     if (kind == 2) diffuseColor.rgb *= 0.78; // trottoir estimé : enrobé sans joints, comme sur les photos
     // joints : taille du bloc en mètres (pavés, dalles, trottoir, quai, béton, bordure, ponton)
     vec2 cell = kind == 3 ? vec2(0.16, 0.12) : kind == 4 ? vec2(0.6, 0.4) : kind == 6 ? vec2(0.9, 0.5) : kind == 5 ? vec2(4.0, 4.0) : kind == 16 ? vec2(1.0, 0.18) : kind == 18 ? vec2(3.0, 0.18) : vec2(0.0);
@@ -121,6 +127,7 @@ export function ground(material: THREE.Material) {
     float lawn = gGrass * (1.0 - gWater);
     gc = mix(gc, vec3(0.2, 0.38, 0.045) * (0.8 + blade * 0.35 + tuft * 0.25), lawn * 0.7); // pelouse d'un vert vif (couleur en espace linéaire)
     gc *= vec3(1.08, 1.0, 0.9); // la lumière du jeu est bleutée : la photo aérienne retrouve ses gris chauds d'enrobé et de gravier
+    gc = mix(gc, vec3(dot(gc, vec3(0.33))) * vec3(1.04, 1.0, 0.95), smoothstep(1.05, 1.2, gc.r / max(gc.g, 0.001)) * step(gc.b, gc.g) * (1.0 - lawn) * 0.6); // trottoirs et dalles de la photo : gris, pas orange
     diffuseColor.rgb = mix(gc, diffuseColor.rgb, gWater);`], ['#include <normal_fragment_maps>', WAVES + `
     // relief : micro-bosses de l'herbe et grain de l'enrobé, lus par la lumière (s'estompent avec la distance)
     if (gWater < 0.5) {
@@ -154,8 +161,15 @@ export function litWindows(material: THREE.Material) {
     // intérieur sombre, un tiers des pièces avec un rideau crème : la vitre n'est plus un aplat blanc
     float viceDay = 1.0 - viceNight;
     float viceTint = viceHash(floor(viceWorld.xz * 0.47) + floor(viceWorld.y * 0.34) * 17.0 + 5.0);
-    vec3 viceInterior = diffuseColor.rgb * (0.42 + 0.3 * viceTint) * mix(vec3(0.85, 0.95, 1.05), vec3(1.0, 0.95, 0.82), viceTint); // vitres plus claires et chacune différente
+    vec3 viceInterior = diffuseColor.rgb * (0.12 + 0.2 * viceTint) * mix(vec3(0.85, 0.95, 1.05), vec3(1.0, 0.95, 0.82), viceTint); // intérieur sombre : c'est le reflet qui fait la vitre
     diffuseColor.rgb = mix(viceInterior, vec3(0.62, 0.55, 0.43) * (0.5 + 0.5 * viceRoom), step(viceRoom, 0.34) * viceDay);
+    // reflet : façade d'en face en bas, ciel en haut, plus net de biais (Fresnel) ; une trace diagonale propre à chaque vitre
+    vec3 viceView = normalize(vViewPosition);
+    vec3 viceRefl = inverseTransformDirection(reflect(-viceView, normal), viewMatrix);
+    float viceFresnel = 0.06 + 0.94 * pow(1.0 - clamp(dot(normal, viceView), 0.0, 1.0), 4.0);
+    vec3 viceSky = mix(vec3(0.3, 0.29, 0.28) * (0.8 + 0.4 * viceTint), mix(vec3(0.72, 0.8, 0.9), vec3(0.4, 0.58, 0.85), smoothstep(0.2, 0.9, viceRefl.y)), smoothstep(-0.02, 0.3, viceRefl.y));
+    float viceStreak = smoothstep(0.0, 0.1, abs(fract(viceWorld.x * 0.9 + viceWorld.z * 0.9 + viceWorld.y * 0.7 + viceTint * 3.0) - 0.5) - 0.38) ;
+    totalEmissiveRadiance += viceDay * viceSky * (0.18 + 0.9 * viceFresnel) * (1.0 + 0.5 * (1.0 - viceStreak));
     totalEmissiveRadiance += viceNight * step(0.66, viceRoom) * mix(vec3(1.0, 0.62, 0.28), vec3(0.85, 0.9, 1.0), step(0.93, viceRoom)) * (viceRoom * 1.9 - 0.7);`]])
 }
 // luit à la nuit tombée (lampes, enseignes)
@@ -184,7 +198,7 @@ export function createGraphics(renderer: THREE.WebGLRenderer, scene: THREE.Scene
   scene.add(sky)
   const fog = new THREE.Fog('#cdd0d2', 70, 1400) // brume dès 70 m : perspective atmosphérique
   scene.fog = fog
-  const sun = new THREE.DirectionalLight('#ffe9c9', 4.2)
+  const sun = new THREE.DirectionalLight('#fff0dc', 4.2)
   const fill = new THREE.HemisphereLight('#eeece8', '#7a6a55', 0.9)
   scene.add(sun, sun.target, fill)
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 50, far: 700 })
@@ -239,7 +253,7 @@ export function createGraphics(renderer: THREE.WebGLRenderer, scene: THREE.Scene
     const elevation = dark ? -6 : 2 + 46 * day
     setSun(elevation, 90 - (hour - 6) / 14 * 180 + 90)
     const warm = Math.min(1, day * 2)
-    sun.color.set('#ff9a55').lerp(new THREE.Color('#ffe9c9'), warm)
+    sun.color.set('#ff9a55').lerp(new THREE.Color('#fff0dc'), warm)
     sunBase = dark ? 0 : 1 + 3.2 * warm
     sun.intensity = sunBase * (1 - 0.65 * rainy)
     fill.intensity = dark ? 1.6 : 0.4 + 0.5 * warm
