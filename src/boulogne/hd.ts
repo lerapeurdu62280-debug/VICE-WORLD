@@ -171,7 +171,8 @@ export async function createMaterials(renderer: THREE.WebGLRenderer) {
   // chaque entrée : texture, taille réelle couverte (m), force du relief, rugosité
   const specs = {
     brique: [() => photo('Bricks105'), 2, 1],
-    pierre: [() => photo('PavingStones153'), 2.4, 1],
+    // pierre de taille calcaire : assises de 30 cm, blocs de 80 cm, tons crème variés, joints fins, coulures
+    pierre: [() => texture(1024, (c, h, r) => { courses(c, h, r, { rows: 8, cols: 3, joint: '#8f8873', gap: 5, colors: ['#d9d1bb', '#cfc6ae', '#dcd5c2', '#c6bda5', '#d3cab4', '#cabfa6', '#e0d9c6'] }); patina(c, r, 70, 0.45) }, 1.5), 2.4, 0.95],
     enduit: [() => photo('Plaster001'), 2.5, 1],
     beton: [() => texture(512, (c, h, r) => { courses(c, h, r, { rows: 3, cols: 2, joint: '#8f8d87', gap: 3, colors: ['#bdbbb4', '#b6b4ad', '#c3c1ba'] }) }, 1.4), 6, 0.88],
     metal: [() => texture(256, (c, h) => { for (let x = 0; x < 256; x += 16) { c.fillStyle = '#d4d6d8'; c.fillRect(x, 0, 9, 256); c.fillStyle = '#b4b8bc'; c.fillRect(x + 9, 0, 7, 256); h.fillStyle = '#e0e0e0'; h.fillRect(x, 0, 9, 256); h.fillStyle = '#505050'; h.fillRect(x + 9, 0, 7, 256) } }, 2), 3, 0.55],
@@ -180,7 +181,7 @@ export async function createMaterials(renderer: THREE.WebGLRenderer) {
     zinc: [() => texture(256, (c, h) => { c.fillStyle = '#8e969c'; c.fillRect(0, 0, 256, 256); for (let x = 0; x < 256; x += 42) { c.fillStyle = '#a9b0b5'; c.fillRect(x, 0, 4, 256); h.fillStyle = '#f0f0f0'; h.fillRect(x, 0, 4, 256) } }, 2), 3, 0.45],
     plat: [() => texture(256, flat('#6f6d68', 160), 2), 4, 0.98],
     asphalte: [() => photo('Asphalt033'), 3, 1],
-    trottoir: [() => texture(512, (c, h, r) => courses(c, h, r, { rows: 5, cols: 5, joint: '#77746d', gap: 3, colors: ['#a9a69e', '#9f9c94', '#b2afa6', '#97948d'] }), 1.8), 2.5, 0.9],
+    trottoir: [() => texture(1024, (c, h, r) => { courses(c, h, r, { rows: 10, cols: 6, joint: '#6d6a63', gap: 5, colors: ['#a9a69e', '#9f9c94', '#b2afa6', '#97948d', '#a3a097', '#8f8c85', '#b8b5ab', '#9a978f'] }); patina(c, r, 90, 1.2) }, 1.8), 3.6, 0.9],
     enduit_vieux: [() => texture(1024, (c, h, r) => { flat('#e6e2d8', 90)(c, h, r); patina(c, r, 60, 0.28) }, 1.1), 3.2, 0.95],
     moellon: [() => texture(1024, (c, h, r) => { rubble(c, h, r) }, 3.4), 2.4, 0.93],
     // pavés usés : tailles, teintes et alignement irréguliers, joints sombres
@@ -201,7 +202,7 @@ export async function createMaterials(renderer: THREE.WebGLRenderer) {
     const t = await make()
     for (const map of [t.map, t.normalMap, (t as { roughnessMap?: THREE.Texture }).roughnessMap]) map?.repeat.set(1 / metres, 1 / metres)
     const material = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: (t as { roughnessMap?: THREE.Texture }).roughnessMap, roughness, metalness: name === 'zinc' || name === 'metal' ? 0.35 : 0, vertexColors: true, side: THREE.DoubleSide })
-    if (name === 'pierre') { material.color.set('#eeeae0'); material.emissive.set('#cfcab9'); material.emissiveIntensity = 0.12 * (1 - night.value); dayGlow.push(material) } // la pierre de Boulogne est crème : la photo (pavés) est trop sombre, verte et contrastée ; un fond clair constant (sans la carte) aplatit le contraste et neutralise la dominante
+    if (name === 'pierre') { material.emissive.set('#f2e2c0'); material.emissiveMap = t.map; material.emissiveIntensity = 0.55 * (1 - night.value); dayGlow.push(material) } // à l'ombre, seul le ciel bleu éclaire le mur : un reflet crème modulé par la texture garde les joints et neutralise la dominante
     near.set(name, material)
     // à moyenne distance, les fenêtres sont peintes dans la façade (une travée 2,4 m × 2,9 m)
     if (name === 'brique' || name === 'pierre' || name === 'enduit' || name === 'beton') { // moellon : lot 1, volume nu au loin
