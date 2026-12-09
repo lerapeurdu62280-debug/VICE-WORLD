@@ -46,7 +46,7 @@ export function createCirculation(roads: Road[], cars: Vehicle[], add: (x: numbe
   const respawn = (d: Driver) => { const spot = pick(); if (spot) { d.road = spot.road; d.s = spot.s; d.dir = allowed(spot.road); put(d) } else d.stuck = 0 }
 
   return {
-    update(dt: number, driven: Vehicle | null, player: Point) {
+    update(dt: number, driven: Vehicle | null, player: Point, walkers: Point[] = []) {
       around = player
       const drive = { throttle: 0, steer: 0, handbrake: false }
       for (const d of drivers) {
@@ -68,7 +68,7 @@ export function createCirculation(roads: Road[], cars: Vehicle[], add: (x: numbe
         // obstacle droit devant (autre voiture ou joueur à pied) : on freine
         const fx = -Math.sin(car.heading), fz = -Math.cos(car.heading)
         const ahead = (q: Point) => { const x = q.x - p.x, z = q.z - p.z, along = x * fx + z * fz; return along > 0 && along < 9 && Math.abs(x * fz - z * fx) < 2.2 }
-        const stop = cars.some((c) => c !== car && ahead(c.position)) || ahead(player)
+        const stop = cars.some((c) => c !== car && ahead(c.position)) || ahead(player) || walkers.some(ahead) // jamais dans un piéton
         const speed = car.speedKmh / 3.6, wanted = stop ? 0 : SPEED * (Math.abs(error) > 0.6 ? 0.5 : 1)
         drive.throttle = Math.max(-1, Math.min(1, (wanted - speed) * 0.6))
         d.stuck = speed < 0.3 ? d.stuck + dt : 0 // arrêtée trop longtemps (même derrière un obstacle) : elle réapparaît ailleurs

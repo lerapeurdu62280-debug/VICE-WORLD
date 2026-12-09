@@ -12,10 +12,11 @@ export type RoofMaterial = 'tuile' | 'ardoise' | 'zinc' | 'plat'
 export type Surface = { positions: number[]; uvs: number[]; colors: number[] }
 // boîte orientée : centre, taille (largeur le long du mur, hauteur, épaisseur), angle, couleur
 export type Box = [x: number, y: number, z: number, w: number, h: number, d: number, angle: number, color: string]
-export type Mesh = { surfaces: Map<string, Surface>; boxes: Box[]; glass: Box[]; discs: Box[]; own?: Mesh } // own : matières à lumière d'ombre neutre (rue de la photo 22)
+export type Door = { x: number; z: number; nx: number; nz: number; tx: number; tz: number; angle: number; y: number; h: number; color: string } // porte d'entrée : centre au nu du mur, normale vers la rue, tangente, hauteur
+export type Mesh = { surfaces: Map<string, Surface>; boxes: Box[]; glass: Box[]; discs: Box[]; doors?: Door[]; own?: Mesh } // own : matières à lumière d'ombre neutre (rue de la photo 22)
 type P = { x: number; y: number }
 
-export const emptyMesh = (): Mesh => ({ surfaces: new Map(), boxes: [], glass: [], discs: [] })
+export const emptyMesh = (): Mesh => ({ surfaces: new Map(), boxes: [], glass: [], discs: [], doors: [] })
 
 // hasard reproductible : le même bâtiment a toujours la même allure
 export const seeded = (a: number, b: number) => {
@@ -235,12 +236,12 @@ export function detailed(mesh: Mesh, context: Context, index: number) {
       const px = ax! + vx * t - middle.x, pz = az! + vz * t - middle.z
       return px * nx + pz * nz > 0 ? Math.min(best, Math.hypot(px, pz)) : best
     }, Infinity)
-    return { from, length, at, free, angle: Math.atan2(-dz, dx), street: length > 2 && free(length / 2) ? street : Infinity, open: (y: number) => [0.2, 0.5, 0.8].some((t) => free(length * t, 0.5, y)) }
+    return { from, length, at, free, nx, nz, dx, dz, angle: Math.atan2(-dz, dx), street: length > 2 && free(length / 2) ? street : Infinity, open: (y: number) => [0.2, 0.5, 0.8].some((t) => free(length * t, 0.5, y)) }
   })
   const front = edges.reduce((best, e, i) => e.street < edges[best]!.street ? i : best, 0)
 
   edges.forEach((e, edge) => {
-    const { length, at, free, angle } = e
+    const { length, at, free, angle, nx, nz, dx, dz } = e
     const add = (list: Box[], u: number, y: number, out: number, w: number, h: number, d: number, tone: string) => { const q = at(u, out); list.push([q.x, y, q.z, w, h, d, angle, tone]) }
     if (length <= 0.6 || !e.open(p.eave - 0.3)) return
     // corniche et gouttière sous l'égout du toit, soubassement en pierre au pied
@@ -284,6 +285,7 @@ export function detailed(mesh: Mesh, context: Context, index: number) {
         if (h < 1.8) continue
         taken.set(bay, base + h + 0.18)
         add(mesh.boxes, u, base + h / 2, 0.03, 1.0, h, 0.06, door)
+        mesh.doors?.push({ ...at(u, 0), nx, nz, tx: dx, tz: dz, angle, y: base, h, color: door })
         add(mesh.boxes, u, base + h + 0.09, 0.09, 1.35, 0.18, 0.18, trim)
         for (const s of [-0.58, 0.58]) add(mesh.boxes, u + s, base + h / 2, 0.06, 0.14, h, 0.12, trim)
         add(mesh.boxes, u, base + 0.07, 0.2, 1.4, 0.3, 0.4, '#8f8a80') // seuil : rattrape la pente

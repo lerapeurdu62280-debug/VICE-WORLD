@@ -1,7 +1,7 @@
 // Rendu des bâtiments détaillés : matériaux partagés, détail près du joueur, volumes texturés plus loin.
 import * as THREE from 'three'
 import type { Ground, Sector } from './data.ts'
-import { detailed, emptyMesh, footprint, inside, occupancy, simple, type Attributes, type Context, type Mesh } from './batiments.ts'
+import { detailed, emptyMesh, footprint, inside, occupancy, simple, type Attributes, type Context, type Door, type Mesh } from './batiments.ts'
 import { drivable, furnish, solids, world, type Decor } from './amenagements.ts'
 import { createNature } from './nature.ts'
 import { dayGlow, glow, litWindows, night, weather } from './graphismes.ts'
@@ -423,7 +423,7 @@ export async function createDistrict(sector: Sector, ground: Ground, attributes:
   }
   const net = streetNetwork(sector, context)
   type Slice = [Road, number, number]
-  type Chunk = { x: number; z: number; ids: number[]; slices: Slice[]; far: THREE.Group | null; near: THREE.Group | null; obstacles: Obstacle[] }
+  type Chunk = { x: number; z: number; ids: number[]; slices: Slice[]; far: THREE.Group | null; near: THREE.Group | null; obstacles: Obstacle[]; doors: Door[] }
   await pause() // préparation étalée sur plusieurs images : pas d'à-coup en roulant
   const crossingsRead = realCrossings(net, osm)
   const city = urbanise(sector, net, prints, osm)
@@ -463,7 +463,7 @@ export async function createDistrict(sector: Sector, ground: Ground, attributes:
   const chunkAt = (x: number, z: number) => {
     const i = Math.floor(x / CHUNK), j = Math.floor(z / CHUNK)
     let c = chunks.get(`${i},${j}`)
-    if (!c) chunks.set(`${i},${j}`, c = { x: (i + 0.5) * CHUNK, z: (j + 0.5) * CHUNK, ids: [], slices: [], far: null, near: null, obstacles: [] })
+    if (!c) chunks.set(`${i},${j}`, c = { x: (i + 0.5) * CHUNK, z: (j + 0.5) * CHUNK, ids: [], slices: [], far: null, near: null, obstacles: [], doors: [] })
     return c
   }
   // les bâtiments remplacés par un monument ne sont pas redessinés (leurs collisions restent)
@@ -526,7 +526,7 @@ export async function createDistrict(sector: Sector, ground: Ground, attributes:
         for (const mesh of materials.lights.build(city.lamps.filter(here), level === 'near')) group.add(mesh)
         root.add(group)
         chunk[level] = group
-        if (level === 'near') { if (!chunk.obstacles.length) job.obstacles.forEach(ground3.add); chunk.obstacles = job.obstacles; if (chunk.far) chunk.far.visible = false }
+        if (level === 'near') { if (!chunk.obstacles.length) job.obstacles.forEach(ground3.add); chunk.obstacles = job.obstacles; chunk.doors = job.mesh.doors ?? []; if (chunk.far) chunk.far.visible = false }
         job = null
         this.changed++
       }
@@ -534,6 +534,8 @@ export async function createDistrict(sector: Sector, ground: Ground, attributes:
     },
     // obstacles du mobilier proche, pour les futures collisions
     obstacles: () => [...chunks.values()].filter((c) => c.near).flatMap((c) => c.obstacles),
+    // portes d'entrée des îlots détaillés (les passants y rentrent)
+    doors: () => [...chunks.values()].filter((c) => c.near).flatMap((c) => c.doors),
     // vrai quand tous les îlots ont au moins leur volume : on peut alors cacher les anciennes boîtes
     ready: () => [...chunks.values()].every((c) => c.far || c.near),
     // définitif : l'image et la géométrie des enseignes

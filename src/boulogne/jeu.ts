@@ -68,7 +68,7 @@ export function createGame(scene: THREE.Scene, camera: THREE.PerspectiveCamera, 
       return
     }
     if (!location.search.includes("sanspassants")) passants.update(dt, player.position)
-    if (!location.search.includes("sansia")) cars.traffic?.update(dt, driven, player.position)
+    if (!location.search.includes("sansia")) cars.traffic?.update(dt, driven, player.position, passants.positions())
     // E : monter ou descendre
     const close = cars.find((car) => car.canEnter(player.position))
     if (input.consumeInteract()) {
