@@ -201,7 +201,7 @@ export async function createMaterials(renderer: THREE.WebGLRenderer) {
     const t = await make()
     for (const map of [t.map, t.normalMap, (t as { roughnessMap?: THREE.Texture }).roughnessMap]) map?.repeat.set(1 / metres, 1 / metres)
     const material = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: (t as { roughnessMap?: THREE.Texture }).roughnessMap, roughness, metalness: name === 'zinc' || name === 'metal' ? 0.35 : 0, vertexColors: true, side: THREE.DoubleSide })
-    if (name === 'pierre') { material.color.set('#fff8ee'); material.emissive.set('#e0d6bd'); material.emissiveMap = t.map; material.emissiveIntensity = 0.32 * (1 - night.value); dayGlow.push(material) } // la pierre de Boulogne est crème : la photo est trop sombre et verte
+    if (name === 'pierre') { material.color.set('#eeeae0'); material.emissive.set('#cfcab9'); material.emissiveIntensity = 0.12 * (1 - night.value); dayGlow.push(material) } // la pierre de Boulogne est crème : la photo (pavés) est trop sombre, verte et contrastée ; un fond clair constant (sans la carte) aplatit le contraste et neutralise la dominante
     near.set(name, material)
     // à moyenne distance, les fenêtres sont peintes dans la façade (une travée 2,4 m × 2,9 m)
     if (name === 'brique' || name === 'pierre' || name === 'enduit' || name === 'beton') { // moellon : lot 1, volume nu au loin

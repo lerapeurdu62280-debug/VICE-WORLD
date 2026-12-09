@@ -153,7 +153,9 @@ export function litWindows(material: THREE.Material) {
     float viceRoom = viceHash(floor(viceWorld.xz * 0.47) + floor(viceWorld.y * 0.34) * 17.0);
     // intérieur sombre, un tiers des pièces avec un rideau crème : la vitre n'est plus un aplat blanc
     float viceDay = 1.0 - viceNight;
-    diffuseColor.rgb = mix(diffuseColor.rgb * 0.28, vec3(0.62, 0.55, 0.43) * (0.5 + 0.5 * viceRoom), step(viceRoom, 0.34) * viceDay);
+    float viceTint = viceHash(floor(viceWorld.xz * 0.47) + floor(viceWorld.y * 0.34) * 17.0 + 5.0);
+    vec3 viceInterior = diffuseColor.rgb * (0.42 + 0.3 * viceTint) * mix(vec3(0.85, 0.95, 1.05), vec3(1.0, 0.95, 0.82), viceTint); // vitres plus claires et chacune différente
+    diffuseColor.rgb = mix(viceInterior, vec3(0.62, 0.55, 0.43) * (0.5 + 0.5 * viceRoom), step(viceRoom, 0.34) * viceDay);
     totalEmissiveRadiance += viceNight * step(0.66, viceRoom) * mix(vec3(1.0, 0.62, 0.28), vec3(0.85, 0.9, 1.0), step(0.93, viceRoom)) * (viceRoom * 1.9 - 0.7);`]])
 }
 // luit à la nuit tombée (lampes, enseignes)
