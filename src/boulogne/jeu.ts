@@ -26,7 +26,7 @@ export function createGame(scene: THREE.Scene, camera: THREE.PerspectiveCamera, 
   let yaw = SPAWN.heading, pitch = 0.24, pivotY = 0
   const rig = createRig(), carRig = createRig(7.5)
   const passants = createPassants(scene, ground)
-  let cars: ReturnType<typeof createCars> = []
+  let cars = [] as unknown as ReturnType<typeof createCars>
   let driven: (typeof cars)[number] | null = null
   let idle = 0 // temps sans toucher à la souris
   let shade: boolean | null = null
@@ -68,6 +68,7 @@ export function createGame(scene: THREE.Scene, camera: THREE.PerspectiveCamera, 
       return
     }
     passants.update(dt, player.position)
+    cars.traffic?.update(dt, driven, player.position)
     // E : monter ou descendre
     const close = cars.find((car) => car.canEnter(player.position))
     if (input.consumeInteract()) {

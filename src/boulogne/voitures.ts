@@ -7,6 +7,7 @@ import { baseStyle, type CarStyle } from '../car-model'
 import type { createDistrict } from './hd'
 import type { World } from './monde'
 import { frame } from './rues'
+import { createCirculation } from './circulation'
 
 type District = Awaited<ReturnType<typeof createDistrict>>
 const STYLES: CarStyle[] = ['sport', 'sedan', 'compact', 'suv', 'wagon', 'van', 'sedan2', 'compact2', 'suv2', 'sedan3', 'compact3', 'suv3', 'suv4']
@@ -58,5 +59,5 @@ export function createCars(scene: THREE.Scene, district: District, ground: World
   if (first) add(first.x, first.z, first.heading)
   // les autres occupent de vraies places de stationnement (retirées du décor fixe)
   for (const spot of district.reserved) add(spot.x, spot.z, spot.angle - Math.PI / 2)
-  return cars
+  return Object.assign(cars, { traffic: createCirculation(district.net.roads, cars, add, spawn) })
 }
