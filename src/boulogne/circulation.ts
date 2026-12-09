@@ -71,7 +71,7 @@ export function createCirculation(roads: Road[], cars: Vehicle[], add: (x: numbe
         const stop = cars.some((c) => c !== car && ahead(c.position)) || ahead(player)
         const speed = car.speedKmh / 3.6, wanted = stop ? 0 : SPEED * (Math.abs(error) > 0.6 ? 0.5 : 1)
         drive.throttle = Math.max(-1, Math.min(1, (wanted - speed) * 0.6))
-        d.stuck = !stop && speed < 0.3 ? d.stuck + dt : 0
+        d.stuck = speed < 0.3 ? d.stuck + dt : 0 // arrêtée trop longtemps (même derrière un obstacle) : elle réapparaît ailleurs
         if (d.stuck > 5) respawn(d)
         car.update(drive, dt)
       }
