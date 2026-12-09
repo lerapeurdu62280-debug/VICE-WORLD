@@ -2,7 +2,7 @@
 import type { Vehicle } from '../vehicle'
 import { frame, type Road } from './rues'
 
-const COUNT = 6, SPEED = 7, LANE = 0.6, LOOK = 7, RANGE = 170
+const COUNT = 4, SIMULATED = 90, SPEED = 7, LANE = 0.6, LOOK = 7, RANGE = 170
 type Driver = { car: Vehicle; road: Road; s: number; dir: 1 | -1; stuck: number }
 type Point = { x: number; z: number }
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a))
@@ -52,6 +52,7 @@ export function createCirculation(roads: Road[], cars: Vehicle[], add: (x: numbe
       for (const d of drivers) {
         if (d.car === driven) continue
         const { car } = d, p = car.position
+        if (Math.hypot(p.x - player.x, p.z - player.z) > SIMULATED) { respawn(d); continue } // trop loin pour être vue : on la rapproche plutôt que de la simuler
         // position le long de la rue : on cherche le point le plus proche autour de l'ancienne valeur
         let best = d.s, bestDistance = Infinity
         for (let s = d.s - 4; s <= d.s + 6; s += 0.5) {
