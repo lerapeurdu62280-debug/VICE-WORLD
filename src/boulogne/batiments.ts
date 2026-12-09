@@ -286,8 +286,8 @@ export function detailed(mesh: Mesh, context: Context, index: number) {
         taken.set(bay, base + h + 0.18)
         add(mesh.boxes, u, base + h / 2, 0.03, 1.0, h, 0.06, door)
         mesh.doors?.push({ ...at(u, 0), nx, nz, tx: dx, tz: dz, angle, y: base, h, color: door })
-        add(mesh.boxes, u, base + h + 0.09, 0.09, 1.35, 0.18, 0.18, trim)
-        for (const s of [-0.58, 0.58]) add(mesh.boxes, u + s, base + h / 2, 0.06, 0.14, h, 0.12, trim)
+        add(mesh.boxes, u, base + h + 0.09, 0.12, 1.4, 0.18, 0.24, trim)
+        for (const s of [-0.6, 0.6]) add(mesh.boxes, u + s, base + h / 2, 0.09, 0.16, h, 0.18, trim)
         add(mesh.boxes, u, base + 0.07, 0.2, 1.4, 0.3, 0.4, '#8f8a80') // seuil : rattrape la pente
         add(mesh.boxes, u + 0.33, base + 1.05, 0.08, 0.07, 0.07, 0.04, '#c9a84a')
         if (h > 2) add(mesh.glass, u, base + h - 0.3, 0.07, 0.7, 0.3, 0.03, '#ffffff')
@@ -309,11 +309,12 @@ export function detailed(mesh: Mesh, context: Context, index: number) {
       const y = level + 0.9 + h / 2
       if (y - h / 2 < Math.max(base + 0.25, (taken.get(bay) ?? -Infinity) + 0.1) || y + h / 2 > p.eave - 0.25) continue // enterrée par la pente ou plus haute que le mur
       add(mesh.glass, u, y, 0.025, w, h, 0.03, '#ffffff')
-      for (const s of [-w / 2 - 0.04, w / 2 + 0.04]) add(mesh.boxes, u + s, y, 0.05, 0.08, h + 0.16, 0.1, frame)
-      add(mesh.boxes, u, y + h / 2 + 0.04, 0.05, w, 0.08, 0.1, frame)
+      // tableau de baie : jambages, linteau et appui de 16 cm de profondeur, la vitre reste au fond
+      for (const s of [-w / 2 - 0.06, w / 2 + 0.06]) add(mesh.boxes, u + s, y, 0.08, 0.12, h + 0.2, 0.16, frame)
+      add(mesh.boxes, u, y + h / 2 + 0.05, 0.08, w, 0.1, 0.16, frame)
       add(mesh.boxes, u, y, 0.055, 0.05, h, 0.04, frame)
       add(mesh.boxes, u, y + h * 0.2, 0.055, w, 0.04, 0.04, frame)
-      add(mesh.boxes, u, y - h / 2 - 0.07, 0.1, w + 0.28, 0.1, 0.2, trim)
+      add(mesh.boxes, u, y - h / 2 - 0.07, 0.14, w + 0.34, 0.1, 0.28, trim)
       if (f !== 'contemporain') add(mesh.boxes, u, y + h / 2 + 0.17, 0.06, w + 0.24, 0.17, 0.12, p.wall === 'brique' && random() < 0.5 ? '#8c4a38' : trim)
       if (house) add(mesh.boxes, u, y + h / 2 + 0.2, 0.09, 0.16, 0.26, 0.12, '#d9d2c0') // clé de linteau
       if (shutters) for (const s of [-1, 1]) {
