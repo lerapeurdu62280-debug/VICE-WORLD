@@ -328,7 +328,7 @@ export async function loadCarModels(renderer: THREE.WebGLRenderer, base = '/mode
       const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial
       material.side = THREE.FrontSide
       material.envMap = environment
-      material.envMapIntensity = 1
+      material.envMapIntensity = 0.45 // la salle de reflet laissait des taches sombres sur le capot
       const split = splitWheels(geometry, spec.wheel)
       models.set(style as CarStyle, { geometry, body: split?.body ?? geometry, wheels: split?.wheels ?? [], material })
     } catch (error) { console.warn('modèle de véhicule indisponible, carrosserie générée conservée :', file, error) }
