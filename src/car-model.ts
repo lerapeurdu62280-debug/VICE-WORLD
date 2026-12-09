@@ -280,11 +280,16 @@ function splitWheels(source: THREE.BufferGeometry, radius: number) {
   }
   if (centres.size !== 4) return null
   const wheels = [...centres.entries()].map(([key, c]) => ({ key, x: c.x / c.n, y: radius, z: c.z / c.n }))
-  const reach = radius * 1.1, owner = new Int8Array(count).fill(-1)
+  // tous les sommets du triangle doivent être dans le disque : un triangle de garde-boue dont seul le centre y tombe resterait à la caisse
+  const reach = radius * 1.04, owner = new Int8Array(count).fill(-1)
   for (let t = 0; t < count; t++) {
-    let cx = 0, cy = 0, cz = 0
-    for (let k = 0; k < 3; k++) { cx += pos.getX(t * 3 + k) / 3; cy += pos.getY(t * 3 + k) / 3; cz += pos.getZ(t * 3 + k) / 3 }
-    wheels.forEach((w, i) => { if (Math.sign(cx) === Math.sign(w.x) && Math.abs(cx) > Math.abs(w.x) - 0.32 && Math.hypot(cy - w.y, cz - w.z) < reach) owner[t] = i })
+    let cx = 0
+    for (let k = 0; k < 3; k++) cx += pos.getX(t * 3 + k) / 3
+    wheels.forEach((w, i) => {
+      if (Math.sign(cx) !== Math.sign(w.x) || Math.abs(cx) <= Math.abs(w.x) - 0.32) return
+      for (let k = 0; k < 3; k++) if (Math.hypot(pos.getY(t * 3 + k) - w.y, pos.getZ(t * 3 + k) - w.z) > reach) return
+      owner[t] = i
+    })
   }
   const names = Object.keys(g.attributes)
   const build = (pick: (t: number) => boolean, shift?: { x: number; y: number; z: number }) => {
